@@ -12,10 +12,21 @@
   };
   function freshState(){return {version:1,plans:{},days:{},notes:{},highlights:{},oralAnswers:{},settings:{rate:0.9,voice:'',font:19,pronounce:true},lastEntry:'c01-term-01'};}
   function validDay(x){return VALID_DATE.test(x) && !Number.isNaN(Date.parse(x+'T12:00:00Z')) && new Date(x+'T12:00:00Z').toISOString().slice(0,10)===x;}
-  function sanitize(input, ids, aliases={}, aliasText={}) {
+  function sanitize(input, ids, aliases={}, aliasText={}, archivedIds=[]) {
     const canonical=id=>Object.hasOwn(aliases,id)?aliases[id]:id;
     if (!input || input.version!==1 || typeof input.plans!=='object' || !input.plans || typeof input.days!=='object' || !input.days) throw Error('这不是有效的工作台备份。');
     const out=freshState(), allowed=new Set(ids);
+    const archive=Object.create(null);
+    for(const id of archivedIds){
+      const previous=input.archivedQuestions?.[id];
+      const plans=Object.keys(input.plans).filter(day=>validDay(day)&&Array.isArray(input.plans[day])&&input.plans[day].includes(id));
+      const days=Object.fromEntries(Object.entries(input.days).filter(([day,record])=>validDay(day)&&record?.entries?.[id]).map(([day,record])=>[day,record.entries[id]]));
+      const notes=input.notes?.[id],highlights=input.highlights?.[id],oralAnswer=input.oralAnswers?.[id];
+      if(previous||plans.length||Object.keys(days).length||notes||highlights||oralAnswer){
+        archive[id]={plans:[...new Set([...(Array.isArray(previous?.plans)?previous.plans:[]),...plans])],days:{...previous?.days,...days},note:typeof notes==='string'?notes.slice(0,10000):previous?.note,highlights:Array.isArray(highlights)?highlights.slice(0,5000):previous?.highlights,oralAnswer:oralAnswer||previous?.oralAnswer};
+      }
+    }
+    if(Object.keys(archive).length)out.archivedQuestions=archive;
     for(const [day,list] of Object.entries(input.plans)) if(validDay(day) && Array.isArray(list)) out.plans[day]=[...new Set(list.map(canonical).filter(x=>allowed.has(x)))];
     for(const [day,d] of Object.entries(input.days)) {
       if(!validDay(day) || !d || typeof d!=='object') continue;
