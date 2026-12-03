@@ -1,5 +1,5 @@
-const CACHE = 'western-history-2027-v1';
-const CORE = ['./', './index.html', './data.js', './core.js', './persistence.js', './materials.js', './material-index.js', './app.js', './revision.css'];
+const CACHE = 'western-history-2027-v2';
+const CORE = ['./', './index.html', './data.js?v=2', './core.js?v=2', './persistence.js', './materials.js', './material-index.js', './app.js?v=2', './revision.css'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));

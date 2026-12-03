@@ -12,25 +12,52 @@
   };
   function freshState(){return {version:1,plans:{},days:{},notes:{},highlights:{},oralAnswers:{},settings:{rate:0.9,voice:'',font:19,pronounce:true},lastEntry:'c01-term-01'};}
   function validDay(x){return VALID_DATE.test(x) && !Number.isNaN(Date.parse(x+'T12:00:00Z')) && new Date(x+'T12:00:00Z').toISOString().slice(0,10)===x;}
-  function sanitize(input, ids) {
+  function sanitize(input, ids, aliases={}, aliasText={}) {
+    const canonical=id=>Object.hasOwn(aliases,id)?aliases[id]:id;
     if (!input || input.version!==1 || typeof input.plans!=='object' || !input.plans || typeof input.days!=='object' || !input.days) throw Error('这不是有效的工作台备份。');
     const out=freshState(), allowed=new Set(ids);
-    for(const [day,list] of Object.entries(input.plans)) if(validDay(day) && Array.isArray(list)) out.plans[day]=[...new Set(list.filter(x=>allowed.has(x)))];
+    for(const [day,list] of Object.entries(input.plans)) if(validDay(day) && Array.isArray(list)) out.plans[day]=[...new Set(list.map(canonical).filter(x=>allowed.has(x)))];
     for(const [day,d] of Object.entries(input.days)) {
       if(!validDay(day) || !d || typeof d!=='object') continue;
       const log={seconds:Math.min(86400,Math.max(0,Number(d.seconds)||0)),entries:{}};
-      for(const [id,v] of Object.entries(d.entries||{})) if(allowed.has(id) && v && [1,2,3].includes(v.level)) log.entries[id]={level:v.level,attempts:Math.min(99999,Math.max(1,Math.floor(Number(v.attempts)||1))),at:typeof v.at==='string'?v.at.slice(0,40):''};
+      for(const [rawId,v] of Object.entries(d.entries||{})) {
+        const id=canonical(rawId);
+        if(!allowed.has(id)||!v||![1,2,3].includes(v.level))continue;
+        const previous=log.entries[id], at=typeof v.at==='string'?v.at.slice(0,40):'';
+        const attempts=Math.min(99999,Math.max(1,Math.floor(Number(v.attempts)||1))+(previous?.attempts||0));
+        log.entries[id]={level:previous&&previous.at>at?previous.level:v.level,attempts,at:previous&&previous.at>at?previous.at:at};
+      }
       out.days[day]=log;
     }
-    for(const [id,note] of Object.entries(input.notes||{})) if(allowed.has(id) && typeof note==='string') out.notes[id]=note.slice(0,10000);
-    for(const [id,list] of Object.entries(input.highlights||{})) {
-      if(!allowed.has(id)||!Array.isArray(list))continue;
-      out.highlights[id]=list.filter(m=>m&&typeof m.id==='string'&&m.id.length<=100&&Number.isInteger(m.start)&&Number.isInteger(m.end)&&m.start>=0&&m.end>m.start&&m.end<=1000000&&['yellow','pink','green','blue'].includes(m.color)).slice(0,5000).map(m=>({id:m.id,start:m.start,end:m.end,color:m.color,at:typeof m.at==='string'?m.at.slice(0,40):'',deleted:m.deleted===true}));
+    for(const [rawId,note] of Object.entries(input.notes||{})) {
+      const id=canonical(rawId);
+      if(allowed.has(id)&&typeof note==='string'&&note!==out.notes[id])out.notes[id]=[out.notes[id],note].filter(Boolean).join('\n\n').slice(0,10000);
     }
-    for(const [id,answer] of Object.entries(input.oralAnswers||{}))if(allowed.has(id)&&answer&&typeof answer.text==='string')out.oralAnswers[id]={text:answer.text.slice(0,50000),at:typeof answer.at==='string'?answer.at.slice(0,40):''};
+    for(const [rawId,list] of Object.entries(input.highlights||{})) {
+      const id=canonical(rawId);
+      if(rawId!==id){
+        const old=aliasText[rawId];
+        if(allowed.has(id)&&typeof old==='string'&&Array.isArray(list)){
+          const quotes=list.filter(m=>m&&!m.deleted&&Number.isInteger(m.start)&&Number.isInteger(m.end)&&m.start>=0&&m.end>m.start&&m.end<=old.length).map(m=>old.slice(m.start,m.end));
+          if(quotes.length){
+            const note='归并前的重点标记\n'+[...new Set(quotes)].join('、');
+            if(!out.notes[id]?.includes(note))out.notes[id]=[out.notes[id],note].filter(Boolean).join('\n\n').slice(0,10000);
+          }
+        }
+        continue;
+      }
+      if(!allowed.has(id)||!Array.isArray(list))continue;
+      out.highlights[id]=list.filter(m=>m&&typeof m.id==='string'&&m.id.length<=100&&Number.isInteger(m.start)&&Number.isInteger(m.end)&&m.start>=0&&m.end>m.start&&m.end<=1000000&&['yellow','pink','green','blue'].includes(m.color)).slice(0,5000).map(m=>({id:m.id,start:m.start,end:m.end,color:m.color,at:typeof m.at==='string'?m.at.slice(0,40):'',deleted:m.deleted===true,scope:m.scope==='source'?'source':'summary'}));
+    }
+    for(const [rawId,answer] of Object.entries(input.oralAnswers||{})) {
+      const id=canonical(rawId);
+      if(!allowed.has(id)||!answer||typeof answer.text!=='string')continue;
+      const at=typeof answer.at==='string'?answer.at.slice(0,40):'';
+      if(!out.oralAnswers[id]||out.oralAnswers[id].at<=at)out.oralAnswers[id]={text:answer.text.slice(0,50000),at};
+    }
     const s=input.settings||{};
     out.settings={rate:Math.min(1.4,Math.max(.6,Number(s.rate)||.9)),voice:typeof s.voice==='string'?s.voice.slice(0,300):'',font:Math.min(25,Math.max(16,Number(s.font)||19)),pronounce:s.pronounce!==false};
-    if(allowed.has(input.lastEntry))out.lastEntry=input.lastEntry;
+    if(allowed.has(canonical(input.lastEntry)))out.lastEntry=canonical(input.lastEntry);
     return out;
   }
   function plan(state,day){return state.plans[day]||[];}
