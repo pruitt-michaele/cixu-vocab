@@ -1,0 +1,43 @@
+.sidebar .workbench-name {font-size:20px;letter-spacing:.03em;line-height:1.5;padding:0 10px;margin-bottom:24px}
+.countdown {display:flex;gap:11px;align-items:baseline;flex-wrap:wrap;color:#55371e;font-size:15px;margin-bottom:13px}
+.countdown strong {font:500 54px/1 Georgia,serif;color:#651f35;letter-spacing:-.045em}
+#hero {display:block;min-height:0;padding:20px 0;background:none;border:0;box-shadow:none}
+#hero .desk-overview {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);gap:18px}
+#hero .desk-title,.home-calendar {border:1px solid #cdb285;border-radius:10px;background:#fff9ee}
+#hero .desk-title {padding:27px 28px;display:flex;flex-direction:column;justify-content:center}
+#hero h1 {max-width:none;margin:0 0 14px;color:#4e2230;font-size:clamp(24px,3.1vw,40px)}
+#hero .date-picker {position:static;align-self:flex-start;margin-top:10px}
+.home-calendar {padding:12px 15px;color:#4e2230}
+.home-calendar .card-head {margin:0 0 6px;flex-wrap:wrap;gap:4px}
+.home-calendar .card-head h2 {font-size:15px}
+.home-calendar .calendar-grid {gap:3px}
+.home-calendar .calendar-day {min-height:25px;padding:2px;font-size:12px;aspect-ratio:auto}
+.home-calendar .calendar-day small {font-size:8px}
+.calendar-day.exam {box-shadow:inset 0 0 0 2px #a46130}
+#hero .view-title {padding-top:8px}
+.chapter-info {padding:13px 17px;margin-bottom:14px;background:#fff9ec;border:1px solid #d8c49f;border-radius:8px;color:#6d4832;line-height:1.7}
+.chapter-info p+p {margin-top:6px}
+.source-tools {flex-wrap:wrap}
+.material-frame img {display:block;width:100%;height:auto;max-width:920px;margin:0 auto;box-shadow:0 4px 14px #20130f22;background:#fff}
+.material-frame a {display:block;cursor:zoom-in}
+.material-frame pre {white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit}
+.material-frame {padding:15px;min-height:4rem}
+.source-page-buttons {display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+#sourceLinks select {flex:1;min-width:180px}
+#sourceDialog .source-text {padding:10px}
+#sourceDialog .source-frame {min-height:0}
+#sourceDialog .help {margin-top:10px}
+.source-appendix {margin-top:18px;padding:14px 18px;background:#fff9ec;border:1px solid #d8c49f;border-radius:8px}
+.source-appendix details {padding:6px 0}
+.source-appendix p {margin:7px 0;line-height:1.75}
+.source-appendix small {display:block;color:#725747}
+@media (max-width:720px) {
+ .sidebar .workbench-name {font-size:18px;margin:0}
+ #hero .desk-overview {grid-template-columns:1fr}
+ #hero .desk-title {padding:16px 18px}
+ .countdown strong {font-size:43px}
+ .home-calendar {padding:10px}
+ .home-calendar .calendar-day {min-height:29px}
+ #hero .date-picker {margin:6px 0 0}
+ .material-frame {padding:7px}
+}
