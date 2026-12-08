@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7ef">
+  <meta name="description" content="考研高频词汇工作台，支持单词卡、选义、拼写、看图练习和错词复习。">
+  <title>考研高频词 · 词序</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./words.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a href="#home" class="brand" aria-label="词序，回到今日学习"><span class="brand-icon" aria-hidden="true">词</span>词序</a>
+      <nav class="navigation" aria-label="工作台导航">
+        <a href="#home" data-page="home">今日学习</a>
+        <a href="#book" data-page="book">完整词库</a>
+        <a href="#wrong" data-page="wrong">错词本<span class="nav-count" id="wrong-count" hidden></span></a>
+      </nav>
+      <button type="button" class="settings-button" data-action="settings" aria-label="学习设置" title="学习设置">⚙</button>
+    </div>
+  </header>
+  <main id="main" class="layout">
+    <p class="loading">词库载入中…</p>
+    <noscript><p>请在浏览器中启用 JavaScript 使用工作台。</p></noscript>
+  </main>
+  <dialog id="dialog" class="dialog" aria-labelledby="dialog-title"></dialog>
+  <p class="status-message" id="status-message" role="status" hidden></p>
+</body>
+</html>
