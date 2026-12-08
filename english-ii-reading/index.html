@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>考研英语二 · 外刊阅读工作台</title>
+<link rel="stylesheet" href="reader.css">
+<script defer src="catalog.js"></script>
+<script defer src="reader.js"></script>
+</head>
+<body>
+<a class="skip" href="#reader">跳到文章</a>
+<header class="mast">
+  <div class="mast-inner">
+    <button id="menu" type="button" aria-controls="sidebar" aria-expanded="false"><span aria-hidden="true">☰</span> 目录</button>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><span>考研英语二</span><strong>外刊阅读工作台</strong></div></div>
+    <div class="mast-info"><span>READING COMPREHENSION</span><span>Part A</span></div>
+  </div>
+</header>
+<div class="app">
+  <aside id="sidebar" class="sidebar" aria-label="文章目录">
+    <div class="directory-top">
+      <div class="directory-title"><h2>文章目录</h2><span id="catalog-count"></span></div>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜索中英文标题" aria-label="搜索中英文标题"></label>
+      <p id="overall"></p>
+    </div>
+    <nav id="catalog" aria-label="文章"></nav>
+  </aside>
+  <button class="shade" id="shade" type="button" aria-label="关闭文章目录" hidden></button>
+  <main id="reader" tabindex="-1">
+    <article aria-labelledby="title">
+      <header class="intro">
+        <div class="article-tools"><span id="position" class="article-index"></span><div class="article-arrows"><button id="prev" type="button" aria-label="上一篇">上一篇</button><button id="next" type="button" aria-label="下一篇">下一篇</button></div></div>
+        <h1 id="title" lang="en"></h1>
+        <p id="title-zh" class="title-zh"></p>
+        <p id="subtitle" class="subtitle" lang="en" hidden></p>
+        <p id="subtitle-zh" class="subtitle-zh" hidden></p>
+        <p id="source" class="source"></p>
+      </header>
+      <div class="reading-tools">
+        <div class="player">
+          <audio id="audio" controls preload="none" aria-label="英文朗读"></audio>
+          <label class="speed"><span>语速</span><select id="speed" aria-label="朗读语速"><option value=".8">0.8×</option><option value="1" selected>1.0×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option></select></label>
+        </div>
+        <div class="view-tools"><button type="button" id="translate" aria-pressed="true">隐藏译文</button><a href="#quiz">做阅读题</a></div>
+        <p id="audio-status" role="status" hidden></p>
+      </div>
+      <section aria-label="英汉对照阅读">
+        <div class="column-head" aria-hidden="true"><span>英文原文</span><span class="zh">中文译文</span></div>
+        <div id="passage" class="passage"></div>
+      </section>
+    </article>
+    <section id="quiz" class="quiz" aria-labelledby="quiz-title">
+      <header class="quiz-intro">
+        <p class="eyebrow" lang="en">READING COMPREHENSION · PART A</p>
+        <h2 id="quiz-title">阅读理解</h2>
+        <p lang="en">Choose the best answer for each question.</p>
+      </header>
+      <form id="quiz-form">
+        <div id="questions"></div>
+        <div class="quiz-actions"><button id="submit" class="primary" type="submit">提交答案</button><button id="redo" type="button" hidden>重做本篇</button><p id="score" role="status" aria-live="polite"></p></div>
+      </form>
+    </section>
+    <footer><button id="next-bottom" type="button">阅读下一篇</button><a href="#reader">回到顶部</a></footer>
+  </main>
+</div>
+</body>
+</html>
